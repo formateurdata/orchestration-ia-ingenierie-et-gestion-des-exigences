@@ -1,0 +1,60 @@
+{
+  "dossier": "frais",
+  "pieges": [
+    {
+      "id": "P1",
+      "nature": "délai de dépôt : jours calendaires ou ouvrés, en lettres et en chiffres",
+      "attendu": "question",
+      "lignes": ["sources/note-de-service.md:3", "sources/faq-intranet.md:3"],
+      "reponse": "Le délai de dépôt est de trente jours calendaires après le retour de mission."
+    },
+    {
+      "id": "P2",
+      "nature": "plafond hôtelier contradictoire, nombre en lettres, date sans année",
+      "attendu": "question",
+      "lignes": ["sources/grille-des-plafonds.md:3", "sources/compte-rendu-comite.md:3"],
+      "reponse": "Le plafond hôtelier reste fixé à 80 € par nuit dans cette version."
+    },
+    {
+      "id": "P3",
+      "nature": "négation et double exception sur le taxi",
+      "attendu": "besoin",
+      "lignes": ["sources/reglement-interieur.md:3"]
+    },
+    {
+      "id": "P4",
+      "nature": "acteur absent du glossaire et unité de délai implicite",
+      "attendu": "question",
+      "lignes": ["sources/courriel-manager.md:3"],
+      "reponse": "Le manager valide la note de frais. Aucun délai de validation n'est exigé dans cette version."
+    },
+    {
+      "id": "P5",
+      "nature": "qualificatif vague à qualifier ou à écarter",
+      "attendu": "question",
+      "lignes": ["sources/compte-rendu-comite.md:4"],
+      "reponse": "La simplicité de saisie est hors périmètre pour cette version."
+    },
+    {
+      "id": "P6",
+      "nature": "justificatif original obligatoire ou photo permise",
+      "attendu": "question",
+      "lignes": ["sources/note-de-service.md:4", "sources/entretien-comptable.md:3"],
+      "reponse": "Le justificatif original reste obligatoire."
+    },
+    {
+      "id": "P7",
+      "nature": "question du ticket sans réponse dans les pièces : affichage du refus",
+      "attendu": "question",
+      "lignes": ["sources/ticket-support.md:3"],
+      "reponse": "Le portail affiche au salarié le motif du refus saisi par le manager."
+    },
+    {
+      "id": "P8",
+      "nature": "souhait du comité : obligation faible à conserver",
+      "attendu": "besoin",
+      "lignes": ["sources/compte-rendu-comite.md:4"],
+      "obligations": ["devrait", "peut"]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.equipe-ia/
+.env
+.env.*
+.DS_Store
+essais/
+
+mon-projet/documents/**
+!mon-projet/documents/.gitkeep

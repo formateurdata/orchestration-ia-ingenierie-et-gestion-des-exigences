@@ -1,0 +1,44 @@
+{
+  "agent": "orchestrateur",
+  "claudeMdExcludes": [
+    "**/CLAUDE.md",
+    "**/CLAUDE.local.md"
+  ],
+  "permissions": {
+    "allow": [
+      "Edit(/essais/**)"
+    ],
+    "deny": [
+      "Edit(/essais/**/specification-v*.md)",
+      "Edit(/exemple/**)",
+      "Edit(/exemple-kido/**)",
+      "Edit(/kido-absences/**)",
+      "Edit(/mon-projet/documents/**)",
+      "Edit(/essais/*/dossier/pieces/**)",
+      "Edit(/evaluation/**)",
+      "Edit(/demonstration/**)",
+      "Edit(/tests/**)",
+      "Edit(/.claude/**)",
+      "Edit(/*.py)",
+      "Edit(/*.md)",
+      "Edit(/*.toml)",
+      "Edit(/uv.lock)",
+      "Edit(/.gitignore)",
+      "Read(/evaluation/attendus-*.json)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "export PATH=\"$PATH:/opt/homebrew/bin:$HOME/.local/bin\"; cd \"$CLAUDE_PROJECT_DIR\" && uv run --locked --quiet python verifier.py",
+            "timeout": 120
+          }
+        ]
+      }
+    ]
+  }
+}
