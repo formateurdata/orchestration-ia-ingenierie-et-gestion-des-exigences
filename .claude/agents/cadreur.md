@@ -1,7 +1,7 @@
 ---
 name: cadreur
 description: Cadre le ticket pour le pilote Python en adaptant la démarche au contexte selon les principes IREB.
-model: claude-opus-5-5
+model: claude-haiku-5-5
 effort: medium
 tools: []
 ---

@@ -13,7 +13,7 @@ from donnees import CADRAGE
 def resultat(**champs):
     base = dict(subtype="success", duration_ms=1, duration_api_ms=1, is_error=False, num_turns=1, session_id="s",
                 total_cost_usd=0.01, usage={"input_tokens": 3, "output_tokens": 5},
-                model_usage={"claude-opus-5-5": {}})
+                model_usage={"claude-haiku-5-5": {}})
     return ResultMessage(**{**base, **champs})
 
 
@@ -52,7 +52,7 @@ def appeler(tmp_path, verifier=None, structuree=True):
 
 def test_options_lues_dans_la_fiche():
     options = options_agent("relecteur", {"type": "object"})
-    assert options.model == "claude-opus-5-5" and options.effort == "high"
+    assert options.model == "claude-sonnet-5-5" and options.effort == "high"
     assert options.system_prompt.startswith("# Relecteur") and options.setting_sources == [] and options.tools == []
     assert options.output_format == {"type": "json_schema", "schema": {"type": "object"}}
 
@@ -90,7 +90,7 @@ def test_repli_en_texte(tmp_path, client):
 
 
 def test_ecart_de_modele_consigne(tmp_path, client):
-    client.file = [resultat(structured_output=CADRAGE.model_dump(), model_usage={"claude-haiku-5-5": {}})]
+    client.file = [resultat(structured_output=CADRAGE.model_dump(), model_usage={"claude-opus-5-5": {}})]
     _, journal = appeler(tmp_path)
     assert "écart de modèle" in journal.chemin.read_text(encoding="utf-8")
 

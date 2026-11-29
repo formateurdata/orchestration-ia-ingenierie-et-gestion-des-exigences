@@ -1,7 +1,7 @@
 ---
 name: analyste
 description: Identifie les sources et les besoins et prépare les arbitrages selon les pratiques d’élucidation de l’IREB.
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 effort: high
 tools: []
 ---

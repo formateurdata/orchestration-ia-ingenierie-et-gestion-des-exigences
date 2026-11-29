@@ -1,7 +1,7 @@
 ---
 name: relecteur
 description: Examine la spécification à partir des besoins et des décisions en appliquant les pratiques de validation de l’IREB.
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 effort: high
 tools: []
 ---

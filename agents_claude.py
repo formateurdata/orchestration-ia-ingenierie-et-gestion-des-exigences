@@ -7,6 +7,7 @@ from time import monotonic
 
 from claude_agent_sdk import ClaudeAgentOptions, ClaudeSDKClient, ResultMessage
 
+from budget import BudgetSDK, BudgetAtteint, PLAFOND_MISSION_USD, montant
 from contrats import schema_contraint
 
 RACINE = Path(__file__).resolve().parent
@@ -61,15 +62,17 @@ class Journal:
 
 
 class Equipe:
-    def __init__(self, journal, regles, sortie_structuree=True):
+    def __init__(self, journal, regles, sortie_structuree=True, budget=None, budget_mission=PLAFOND_MISSION_USD):
         self.journal = journal
+        self.budget = budget or BudgetSDK(journal.dossier)
+        self.budget_mission = montant(budget_mission)
         self.regles = regles
         self.sortie_structuree = sortie_structuree
 
     async def appeler(self, role, mission, contexte, contrat, verifier=None, schema=None):
         schema = schema or schema_contraint(contrat)
         attendu = lire_fiche(role)[0]["model"]
-        options = options_agent(role, schema if self.sortie_structuree else None)
+        disponible = self.budget_mission
         message = {"mission": mission, "conventions_du_projet": self.regles, "dossier": contexte}
         if self.sortie_structuree:
             message["consigne_sortie"] = "Livre ton résultat dans la sortie structurée demandée, en français."
@@ -81,8 +84,14 @@ class Equipe:
             debut = monotonic()
             self.journal.noter(role, f"{mission} (fiche .claude/agents/{role}.md)")
             try:
+                options = options_agent(role, schema if self.sortie_structuree else None)
+                ident, options.max_budget_usd = self.budget.reserver(disponible)
                 resultat = await self.session(options, message)
+                self.budget.mesurer(ident, resultat.total_cost_usd)
+                disponible -= resultat.total_cost_usd
                 self.mesurer(role, resultat, attendu, monotonic() - debut)
+                if resultat.subtype == "error_max_budget_usd":
+                    raise BudgetAtteint("Limite de dépense atteinte pendant la mission.")
                 if resultat.subtype == ECHEC_STRUCTURE:
                     raise ValueError("Aucune sortie structurée valide après les essais du SDK.")
                 if resultat.is_error or resultat.subtype != "success":

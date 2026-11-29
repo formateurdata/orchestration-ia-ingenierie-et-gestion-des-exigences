@@ -68,6 +68,10 @@ class Ecart(Contrat):
     motif: Texte
 
 
+class CorrectionsCiblees(Contrat):
+    exigences: list[Exigence]
+
+
 class Specification(Contrat):
     exigences: list[Exigence]
     ecartes: list[Ecart]

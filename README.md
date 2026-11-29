@@ -68,6 +68,33 @@ trace permet de relire.
 Pour modifier le projet lui-même avec Claude Code, ouvre une session depuis le
 dossier parent : ces réglages ne s'y appliquent pas.
 
+## Budget par ticket
+
+Dans le chat, cinq délégations sont disponibles pour l’ensemble du ticket.
+L’analyse réserve la possibilité de rédiger et de relire ensuite. Une correction
+ciblée et sa revue tiennent dans les deux dernières places. Un refus de budget
+suspend les délégations et l’orchestrateur consigne les travaux restants dans
+la trace. Le compteur local persiste à la réouverture du même atelier. Les tours
+propres à l’orchestrateur continuent de consommer des tokens.
+
+Le pilote SDK utilise par défaut 1 USD par ticket et 0,35 USD par mission,
+nouvel essai technique compris. Exemple pour un autre montant :
+
+```bash
+uv run --locked python atelier.py --budget-usd 2 --budget-mission-usd 0.50
+```
+
+Chaque appel réserve sa part avant l’envoi. Le coût estimé retourné par le SDK
+remplace cette réservation, même après un refus. Une interruption ou un coût
+indisponible laisse la somme réservée. Le SDK peut dépasser son estimation
+pendant un appel. Avec `--reprendre`, le registre de l’atelier d’origine est
+réutilisé. Un montant total fourni explicitement redéfinit son plafond.
+Pour un atelier antérieur à ce registre, le suivi commence à la première reprise.
+
+Le rédacteur reçoit les extraits cités et le relecteur retrouve le dossier
+sélectionné complet. Dans le chat, Python réintègre les lignes sources dans le
+JSON avant validation et publication du Markdown.
+
 ## Variante avec le pilote Python
 
 ```bash
@@ -75,7 +102,7 @@ uv run --locked python atelier.py
 ```
 
 Le programme utilise le **Claude Agent SDK d'Anthropic**. Il faut un accès
-au modèle Opus 5.5, via une session Claude Code utilisable avec le SDK ou via
+aux modèles Haiku 5.5 et Sonnet 5.5, via une session Claude Code utilisable avec le SDK ou via
 la variable d'environnement `ANTHROPIC_API_KEY`. Les appels réels consomment
 des tokens et transmettent le dossier sélectionné à Claude. L'exemple fourni
 contient uniquement des informations fictives.
@@ -231,11 +258,11 @@ dans la trace.
 
 | Fiche | Mode | Modèle et effort | Responsabilité |
 |---|---|---|---|
-| [Orchestrateur](.claude/agents/orchestrateur.md) | chat | Opus 5.5, xhigh | Conduit la conversation, délègue et écrit les livrables contrôlés. |
-| [Cadreur](.claude/agents/cadreur.md) | pilote | Opus 5.5, medium | Délimite le dossier, propose les points d'attention et retient les amendements. |
-| [Analyste](.claude/agents/analyste.md) | les deux | Opus 5.5, high | Rattache les besoins aux sources, garde leur degré d'obligation et prépare les arbitrages. |
-| [Rédacteur](.claude/agents/redacteur.md) | les deux | Opus 5.5, medium | Formule les exigences, leurs attributs et leurs critères, puis corrige sa proposition. |
-| [Relecteur](.claude/agents/relecteur.md) | les deux | Opus 5.5, high | Compare sources, décisions et exigences dans les deux sens et signale les besoins manquants. |
+| [Orchestrateur](.claude/agents/orchestrateur.md) | chat | Sonnet 5.5, medium | Conduit la conversation, délègue et écrit les livrables contrôlés. |
+| [Cadreur](.claude/agents/cadreur.md) | pilote | Haiku 5.5, medium | Délimite le dossier, propose les points d'attention et retient les amendements. |
+| [Analyste](.claude/agents/analyste.md) | les deux | Sonnet 5.5, high | Rattache les besoins aux sources, garde leur degré d'obligation et prépare les arbitrages. |
+| [Rédacteur](.claude/agents/redacteur.md) | les deux | Sonnet 5.5, medium | Formule les exigences, leurs attributs et leurs critères, puis corrige sa proposition. |
+| [Relecteur](.claude/agents/relecteur.md) | les deux | Sonnet 5.5, high | Compare sources, décisions et exigences dans les deux sens et signale les besoins manquants. |
 
 Le relecteur est la dernière garde avant ta décision. Il tourne donc sur le
 même modèle que le rédacteur. Pour comparer avec un autre modèle, change la

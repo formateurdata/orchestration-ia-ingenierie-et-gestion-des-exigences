@@ -3,14 +3,16 @@ import argparse
 import asyncio
 from datetime import datetime
 from pathlib import Path
+import re
 import sys
 from uuid import uuid4
 
+from budget import BudgetAtteint, BudgetSDK, PLAFOND_MISSION_USD, montant
 from agents_claude import Equipe, Journal
 from contrats import (Analyse, Cadrage, Dossier, Revue, Specification, est_source_demandeur, impact,
-                      schema_contraint, verifier_analyse, verifier_conservation, verifier_dossier,
+                      CorrectionsCiblees, schema_contraint, verifier_analyse, verifier_conservation, verifier_dossier,
                       verifier_retenus, verifier_revision, verifier_revue, verifier_spec)
-from livrables import RACINE, charger_reference, chemin_projet, chemin_relatif, ecrire_version, lire_dossier
+from livrables import RACINE, charger, charger_reference, chemin_projet, chemin_relatif, ecrire_version, lire_dossier
 
 # Mission fixe de chaque appel. Les points d'attention du cadrage la complètent sans la remplacer.
 MISSIONS = {
@@ -76,6 +78,46 @@ def nouvelles_questions(questions, decisions, journal):
         else:
             retenues.append(q)
     return retenues
+
+
+def exigences_a_corriger(revue, precedente):
+    if not revue or not revue.corrections or revue.questions or revue.besoins_manquants:
+        return set()
+    connues = {e.id for e in precedente.exigences}
+    cibles = set()
+    for motif in revue.corrections:
+        ids = set(re.findall(r"\bEXG-\d{3}\b", motif))
+        if not ids or not ids <= connues:
+            return set()
+        cibles.update(ids)
+    return cibles
+
+
+async def corriger_exigences(appeler, contexte, precedente, cibles, controler):
+    exigences = [e for e in precedente.exigences if e.id in cibles]
+    ids = {b for e in exigences for b in e.besoins}
+    besoins = [b for b in contexte["analyse"]["besoins"] if b["id"] in ids]
+    decisions = {k: d for k, d in contexte["decisions"].items() if ids.intersection(d["besoins"])}
+    cles = {s for e in exigences for s in e.sources}
+    cles.update(s for b in besoins for s in b["sources"])
+    cles.update(s for d in decisions.values() for s in d["sources"])
+    motifs = contexte["retour_relecture"]["corrections"]
+    # Une correction peut justement signaler une pièce omise par le rédacteur.
+    pieces = {k: v for k, v in contexte["sources"].items() if k in cles or any(k in m for m in motifs)}
+    mission = "Corriger uniquement les exigences désignées en conservant leurs identifiants."
+    message = {"exigences": [e.model_dump() for e in exigences], "corrections": motifs,
+               "besoins": besoins, "decisions": decisions, "sources": pieces}
+
+    def fusionner(retour):
+        par_id = {e.id: e for e in retour.exigences}
+        if set(par_id) != cibles or len(par_id) != len(retour.exigences):
+            raise ValueError("La correction doit livrer exactement les identifiants demandés.")
+        return Specification(exigences=[par_id.get(e.id, e) for e in precedente.exigences], ecartes=precedente.ecartes)
+
+    retour = await appeler("redacteur", mission, message, CorrectionsCiblees,
+                           lambda r: controler(fusionner(r)),
+                           schema_contraint(CorrectionsCiblees, sources=pieces, besoins=ids, decisions=decisions))
+    return fusionner(retour)
 
 
 async def atelier(sources, equipe, journal, saisir=saisir_terminal, projet=".", reference=None):
@@ -161,7 +203,13 @@ async def atelier(sources, equipe, journal, saisir=saisir_terminal, projet=".", 
             livrer(version, "À ARBITRER", ouvertes)
             return 2
         ids = [b.id for b in analyse.besoins]
-        contexte_redaction = {**base(cadre.mission_redacteur), "analyse": analyse.model_dump(),
+        cles = {s for b in analyse.besoins for s in b.sources}
+        cles.update(s for d in decisions.values() for s in d["sources"])
+        cles.update(s for e in precedente.exigences for s in e.sources)
+        pieces_redaction = {k: v for k, v in sources.items() if k in cles or est_source_demandeur(k)}
+        if revue:
+            pieces_redaction.update({k: v for k, v in sources.items() if any(k in m for m in revue.corrections)})
+        contexte_redaction = {**base(cadre.mission_redacteur), "sources": pieces_redaction, "analyse": analyse.model_dump(),
                               "version_precedente": precedente.model_dump() if precedente.exigences else None,
                               "retour_relecture": revue.model_dump() if revue else None,
                               "corrections_du_demandeur": {k: v for k, v in sources.items() if k.startswith("amendement-v")}}
@@ -170,9 +218,13 @@ async def atelier(sources, equipe, journal, saisir=saisir_terminal, projet=".", 
             verifier_spec(livraison, analyse, sources, decisions)
             verifier_revision(livraison, precedente)
 
-        spec = await appeler("redacteur", MISSIONS["redacteur"], contexte_redaction, Specification, controler,
-                             schema_contraint(Specification, sources=sources, besoins=ids, besoin=ids,
-                                              decisions=decisions, decision=decisions))
+        cibles = exigences_a_corriger(revue, precedente)
+        if cibles:
+            spec = await corriger_exigences(appeler, contexte_redaction, precedente, cibles, controler)
+        else:
+            spec = await appeler("redacteur", MISSIONS["redacteur"], contexte_redaction, Specification, controler,
+                                 schema_contraint(Specification, sources=pieces_redaction, besoins=ids, besoin=ids,
+                                                  decisions=decisions, decision=decisions))
         revue = await appeler("relecteur", MISSIONS["relecteur"],
                               {**base(cadre.mission_relecteur), "analyse": analyse.model_dump(),
                                "specification": spec.model_dump()},
@@ -228,6 +280,9 @@ async def main():
     cli.add_argument("--reprendre", type=Path, help="essai dont la dernière version approuvée sert de référence")
     cli.add_argument("--sortie-texte", action="store_true",
                      help="demande le JSON dans le texte de la réponse, sans la sortie structurée du SDK")
+    cli.add_argument("--budget-usd", type=montant, help="enveloppe totale du ticket, reprises comprises (défaut 1 USD)")
+    cli.add_argument("--budget-mission-usd", type=montant, default=PLAFOND_MISSION_USD,
+                     help="enveloppe par mission, relance comprise (défaut 0,35 USD)")
     args = cli.parse_args()
     reference = charger_reference(args.reprendre.resolve(strict=True)) if args.reprendre else None
     projet = args.projet or (chemin_projet(reference[1].projet) if reference else RACINE / "exemple")
@@ -239,8 +294,25 @@ async def main():
     journal.noter("pilote", f"trace — {journal.chemin}",
                   {"projet": chemin_relatif(projet), "sources": sources, "conventions": regles})
     try:
-        return await atelier(sources, Equipe(journal, regles, not args.sortie_texte), journal,
+        origine = dossier
+        ancetre = reference
+        visites = set()
+        while ancetre:
+            chemin, document = ancetre
+            chemin = chemin_projet(chemin).resolve()
+            if chemin in visites:
+                raise ValueError("Cycle dans les versions de référence.")
+            visites.add(chemin)
+            origine = chemin.parent
+            parent = document.reference
+            ancetre = (parent, charger(chemin_projet(parent))) if parent else None
+        budget = BudgetSDK(origine, args.budget_usd)
+        equipe = Equipe(journal, regles, not args.sortie_texte, budget, args.budget_mission_usd)
+        return await atelier(sources, equipe, journal,
                              projet=chemin_relatif(projet), reference=reference)
+    except BudgetAtteint as exc:
+        journal.noter("pilote", f"Atelier suspendu — {exc}")
+        return 2
     except (KeyboardInterrupt, EOFError, asyncio.CancelledError):
         journal.noter("pilote", "atelier interrompu par le demandeur")
         return 2

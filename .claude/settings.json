@@ -22,7 +22,8 @@
       "Edit(/*.toml)",
       "Edit(/uv.lock)",
       "Edit(/.gitignore)",
-      "Read(/evaluation/attendus-*.json)"
+      "Read(/evaluation/attendus-*.json)",
+      "Edit(/.equipe-ia/**)"
     ]
   },
   "hooks": {
@@ -33,6 +34,18 @@
           {
             "type": "command",
             "command": "export PATH=\"$PATH:/opt/homebrew/bin:$HOME/.local/bin\"; cd \"$CLAUDE_PROJECT_DIR\" && uv run --locked --quiet python verifier.py",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Agent|Task)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "export PATH=\"$PATH:/opt/homebrew/bin:$HOME/.local/bin\"; cd \"$CLAUDE_PROJECT_DIR\" && uv run --locked --quiet python verifier.py --avant-delegation || exit 2",
             "timeout": 120
           }
         ]

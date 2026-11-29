@@ -1,7 +1,7 @@
 ---
 name: redacteur
 description: Documente les exigences et leurs critères de recette en s’appuyant sur les pratiques de documentation de l’IREB.
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 effort: medium
 tools: []
 ---
