@@ -11,8 +11,6 @@
     "deny": [
       "Edit(/essais/**/specification-v*.md)",
       "Edit(/exemple/**)",
-      "Edit(/exemple-kido/**)",
-      "Edit(/kido-absences/**)",
       "Edit(/mon-projet/documents/**)",
       "Edit(/essais/*/dossier/pieces/**)",
       "Edit(/evaluation/**)",

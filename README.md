@@ -196,23 +196,6 @@ démonstration fictive, les réponses et l’accord final ont été saisis en
 tenant le rôle du demandeur. La trace distribuée abrège les chemins locaux et
 masque les identifiants de session.
 
-## Les dossiers KIDO de la formation IAIE
-
-Deux dossiers métier reprennent des extraits du dossier de cadrage KIDO-2027, l'étude de cas
-du jour 2. Chaque ligne est recopiée mot pour mot du dossier Word, une phrase ou une règle par
-ligne.
-
-- `exemple-kido/` : la section 3.1 (pré-inscription et commission d'attribution, règles
-  RG-CMAE-01 à 04) et le témoignage [V1] de Mme Moreau. Le ticket et les conventions sont
-  fournis. Lancement : « Lance l'atelier sur le dossier exemple-kido. Présente-moi le cadrage et
-  attends mon accord. » La fiche des décisions de la DPEF est dans l'énoncé
-  (`tps/j2-etude-de-cas-agents/`).
-- `kido-absences/` : la phrase de la section 3.2 sur le contrat d'accueil, la règle RG-FACT-02
-  et le témoignage [V2] de M. Bernard. Le stagiaire écrit lui-même `ticket.md`.
-
-Les réglages interdisent à l'orchestrateur de modifier ces deux dossiers, ticket compris : seul
-un humain écrit la demande et les pièces.
-
 ## Essayer ton propre dossier
 
 ```text

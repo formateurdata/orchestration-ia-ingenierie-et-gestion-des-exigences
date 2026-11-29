@@ -1,4 +1,0 @@
-# Dossier de cadrage KIDO-2027, sections 3.2 et 3.3 (extraits)
-
-Une fois la place acceptée, la directrice de crèche établit avec la famille un contrat d'accueil personnalisé définissant le nombre de semaines d'accueil sur l'année (entre 36 et 47 semaines selon les congés des parents) et le planning hebdomadaire (jours et amplitudes horaires réservés, par tranches de 30 minutes).
-Règle RG-FACT-02 (Déductions d'absences) : Les heures réservées au contrat sont dues même en cas d'absence de l'enfant, sauf dans les cas suivants : hospitalisation de l'enfant (dès le 1er jour sur justificatif), éviction sanitaire prononcée par le médecin de la crèche, maladie supérieure à 3 jours calendaires consécutifs (déduction à compter du 4ème jour sur présentation d'un certificat médical déposé sous 48h), ou fermeture exceptionnelle de la structure.
